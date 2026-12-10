@@ -158,6 +158,10 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
  <div id="pMem" class="hint" style="text-align:center"></div>
  <label id="pLb" for="pLn">Имя для вас (его видите только вы)</label><input class="fld" id="pLn" maxlength="30">
  <button class="btn w" id="pSv">Сохранить имя</button><button class="btn d w" id="pCl">Очистить чат</button></dialog>
+<script>
+addEventListener("error",function(e){var r=document.getElementById("rerr");if(r&&r.textContent.indexOf("Загрузка")==0){r.style.color="";r.textContent=e.message?"Ошибка запуска: "+e.message:"Не удалось загрузить Firebase. Проверьте интернет или VPN и обновите страницу"}},true);
+setTimeout(function(){var r=document.getElementById("rerr");if(r&&r.textContent.indexOf("Загрузка")==0){r.style.color="";r.textContent="Приложение не запустилось. Проверьте интернет или VPN и обновите страницу"}},15000);
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
@@ -252,6 +256,26 @@ async function supSend(v){
  const q=v.toLowerCase(),A=[[/номер|телефон|sms|смс|код/,"Номер подтверждается кодом из SMS. Если код не приходит, проверьте номер и попробуйте через минуту."],[/юзер|username|@/,"Юзернейм (@имя) задаётся при регистрации и меняется во вкладке «Мой аккаунт». Он уникален: 5–24 символа, латиница, цифры и _."],[/групп/,"Группу можно создать кнопкой с двумя силуэтами над списком чатов. Добавлять можно только своих контактов."],[/фото|видео|скреп/,"Фото отправляются скрепкой рядом с полем сообщения. Видео пока недоступно."],[/язык|language/,"Язык меняется в настройках: русский, английский, украинский, немецкий, китайский."],[/подар|звезд|звёзд/,"Подарки находятся во вкладке «Мой аккаунт» (значок подарка вверху справа)."],[/удал/,"Аккаунт можно удалить внизу вкладки «Мой аккаунт»."],[/фон/,"Фон чата выбирается в настройках."]];
  const a=A.find(r=>r[0].test(q));await new Promise(r=>setTimeout(r,700));
  L.sup.push({me:0,x:a?a[1]:"Спасибо за обращение! Передали разработчику, он ответит позже.",t:Date.now()});saveL();renderList();if(cur&&cur.sup)renderMsgs()}
+const mskDay=o=>new Date(Date.now()+10800000+(o||0)*864e5).toISOString().slice(0,10);
+const tier=n=>n>=50?50:n>=20?20:n>=10?5:n>=3?1:0;
+function skInfo(t){const d=t.days||{},keys=Object.keys(d).filter(k=>d[k]==3).sort(),per={};let run=0,prev=null;
+ for(const k of keys){run=prev&&Date.parse(k)-Date.parse(prev)==864e5?run+1:1;per[k]=run;prev=k}
+ const alive=prev==mskDay()||prev==mskDay(-1);
+ return{keys,per,len:alive?run:0,can:d[mskDay(-1)]!=3&&per[mskDay(-2)]>=3}}
+function claim(){if(!me)return;let add=0,ch=false;me.sc=me.sc||{};
+ for(const [pid,t] of Object.entries(TH)){const i=skInfo(t);for(const k of i.keys){if(i.per[k]>=3&&k>(me.sc[pid]||"")){add+=tier(i.per[k]);me.sc[pid]=k;ch=true}}}
+ if(ch){me.stars=(me.stars||0)+add;db.doc("users/"+uid).update({stars:me.stars,sc:me.sc}).catch(()=>{})}}
+async function restore(){const t=cur&&cur.pid&&TH[cur.pid];if(!t||!skInfo(t).can)return;const m=mskDay().slice(0,7);me.rs=me.rs&&me.rs.m==m?me.rs:{m,n:0};if(me.rs.n>=3)return;me.rs.n++;
+ const days=Object.assign({},t.days,{[mskDay(-1)]:3});try{await db.doc("threads/"+cur.pid).update({days});await db.doc("users/"+uid).update({rs:me.rs})}catch(e){}renderMsgs()}
+function recv(){let ch=false;me.rg=me.rg||[];MS.forEach(m=>{if(m.gift!=null&&m.from!=uid&&!me.rg.includes(m.id)){me.rg.push(m.id);me.gifts=Object.assign({},me.gifts);const k="g"+m.gift;me.gifts[k]=(me.gifts[k]||0)+1;ch=true}});
+ if(ch){me.rg=me.rg.slice(-500);db.doc("users/"+uid).update({gifts:me.gifts,rg:me.rg}).catch(()=>{})}}
+async function giveGift(i){if(!cur||!cur.pid)return;const k="g"+i;if(!(me.gifts&&me.gifts[k]>0))return;
+ me.gifts=Object.assign({},me.gifts);me.gifts[k]--;if(!me.gifts[k])me.show=(me.show||[]).filter(x=>x!=i);
+ await post({gift:i},"🎁 "+GIFTS[i][0]);db.doc("users/"+uid).update({gifts:me.gifts,show:me.show||[]}).catch(()=>{});$("dG").close();myGifts()}
+function myGifts(){const c=$("myG");if(!c)return;c.textContent="";const g=me.gifts||{};
+ GIFTS.forEach(([n,src],i)=>{const k=g["g"+i];if(!k)return;const b=document.createElement("button");b.className=(me.show||[]).includes(i)?"on":"";b.title=n;b.innerHTML='<img alt=""><b></b>';b.children[0].src=src;b.children[1].textContent="×"+k;
+  b.onclick=async()=>{let s=me.show||[];s=s.includes(i)?s.filter(x=>x!=i):[...s,i].slice(-6);me.show=s;try{await db.doc("users/"+uid).update({show:s})}catch(e){}myGifts()};c.append(b)});
+ if(!c.children.length)c.textContent="Пока пусто"}
 function newDlg(){$("ph").value="";$("ne").hidden=true;$("dNew").showModal();$("ph").focus()}
 async function find(){
  const raw=$("ph").value.trim(),isU=/[A-Za-z@]/.test(raw),d=isU?raw.replace(/^@/,"").toLowerCase():norm(raw),E=$("ne"),er=t=>{E.textContent=t;E.hidden=false};E.hidden=true;
