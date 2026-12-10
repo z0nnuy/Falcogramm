@@ -66,6 +66,7 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
 .gc{border:0;border-radius:14px;padding:12px 4px;display:grid;justify-items:center;gap:3px;color:#14232b;font-size:.85em}
 .gc .ge{font-size:2.2em;line-height:1.1}.gc i{font-style:normal;font-weight:700}
 .ovl{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px}.card{width:min(380px,100%);background:var(--panel);border-radius:18px;padding:24px;text-align:left}.card .lg{width:64px;height:64px;display:block;margin:0 auto}.card h2{margin:8px 0 4px;text-align:center}.card .hint{text-align:center}.gc img{width:64px;height:64px;object-fit:contain}.sn{display:block;font-size:.8em;font-weight:700}.dm{border:0;background:none;color:var(--mute);padding:0 0 0 6px;font-size:1em}.m img,.m video{max-width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.pgf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}.pgf button{border:2px solid transparent;border-radius:12px;background:var(--bg);padding:4px;position:relative}.pgf button.on{border-color:var(--acc)}.pgf img{width:48px;height:48px;object-fit:contain;display:block}.pgf b{position:absolute;right:3px;bottom:0;font-size:.7em}
 #msgs[data-bg=dots]{background:radial-gradient(var(--line) 1.5px,transparent 1.5px) 0 0/18px 18px,var(--bg)}
 #msgs[data-bg=grid]{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/22px 22px,var(--bg)}
 #msgs[data-bg=sky]{background:linear-gradient(160deg,#bfe3f2,#e9f6fb 60%,#fff)}
@@ -110,6 +111,7 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
    <div class="hint" id="dv" hidden>✓ У вас галочка разработчика</div>
    <button class="btn w" id="accS">Сохранить</button>
    <div class="hint" id="ok" aria-live="polite"></div>
+   <label>Мои подарки</label><div id="myG" class="pgf"></div><div class="hint">Нажмите на подарок, чтобы поставить его в профиль или убрать</div>
    <button class="btn d w" id="delAcc">Удалить аккаунт</button>
   </section>
 
@@ -120,7 +122,7 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
   </nav>
  </aside>
  <main>
-  <div class="top" id="head" hidden><button class="ib back" id="bBack" aria-label="Назад">←</button><div class="av" id="hAv"></div><h1 id="hNm"></h1><span class="tm" id="hPh"></span><button class="ib" id="bProf" aria-label="Профиль собеседника">⚙</button></div>
+  <div class="top" id="head" hidden><button class="ib back" id="bBack" aria-label="Назад">←</button><div class="av" id="hAv"></div><h1 id="hNm"></h1><span class="tm" id="hPh"></span><span class="tm" id="sk"></span><button class="btn" id="skr" hidden style="padding:6px 10px;font-size:.8em"></button><button class="ib" id="bGive" aria-label="Подарить" hidden>🎁</button><button class="ib" id="bProf" aria-label="Профиль собеседника">⚙</button></div>
   <div id="msgs"><div class="empty">Выберите чат или добавьте новый по номеру телефона</div></div>
   <form class="send" id="f" hidden><button type="button" class="ib" id="bAt" aria-label="Attach">📎</button><input type="file" id="atF" accept="image/*,video/*" hidden><input id="t" autocomplete="off" placeholder="Сообщение" aria-label="Сообщение"><button class="go" aria-label="Отправить">➤</button></form>
  </main>
@@ -152,7 +154,7 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
  <div id="rc"></div>
  <div class="err" id="rerr" style="color:var(--mute)">Загрузка…</div><button class="btn w" id="rb" disabled>Продолжить</button></div></div>
 <dialog id="dProf"><div class="gh"><h2>Профиль</h2><button class="ib" id="pX" aria-label="Закрыть">✕</button></div>
- <div style="text-align:center;margin-top:10px"><div class="av big" id="pAv" style="margin:auto"></div><h2 id="pNm" style="margin-top:10px"></h2><div class="tm" id="pPh"></div><p id="pBio"></p></div>
+ <div style="text-align:center;margin-top:10px"><div class="av big" id="pAv" style="margin:auto"></div><h2 id="pNm" style="margin-top:10px"></h2><div class="tm" id="pPh"></div><p id="pBio"></p><div id="pGf" class="pgf"></div></div>
  <div id="pMem" class="hint" style="text-align:center"></div>
  <label id="pLb" for="pLn">Имя для вас (его видите только вы)</label><input class="fld" id="pLn" maxlength="30">
  <button class="btn w" id="pSv">Сохранить имя</button><button class="btn d w" id="pCl">Очистить чат</button></dialog>
@@ -202,7 +204,7 @@ function setTab(t){tab=t;const V={chats:"vChats",set:"vSet",acc:"vAcc"};
  $("ttl").innerHTML=t=="chats"?'<svg class="lg" aria-hidden="true"><use href="#fg"/></svg>falcogramm':t=="set"?"Настройки":"Мой аккаунт";
  $("bGift").hidden=t!="acc";$("bGrp").hidden=t!="chats";
  if(t=="set"){$("lg").value=L.lang||"ru";$("bg").value=L.bg||"plain";$("st").value=L.theme;$("sz").value=L.size;$("se").checked=L.enter}
- if(t=="acc"&&me){$("nk").value=me.nick;$("un").value=me.user||"";$("bio").value=me.bio||"";$("mp").value=fmt(me.phone);$("dv").hidden=!me.dev;$("ok").textContent="";avatar($("meAv"),me.nick||"?",me.avatar)}}
+ if(t=="acc"&&me){$("nk").value=me.nick;$("un").value=me.user||"";$("bio").value=me.bio||"";$("mp").value=fmt(me.phone);$("dv").hidden=!me.dev;myGifts();$("ok").textContent="";avatar($("meAv"),me.nick||"?",me.avatar)}}
 function items(){
  const a=Object.entries(TH).map(([pid,t])=>{const o=t.a==uid?t.b:t.a;loadU(o);return{pid,o,a:t.a,b:t.b,name:nameOf(o),v:U[o]?.dev,av:U[o]?.avatar,last:t.last,t:t.t,mine:t.lf==uid}});
  Object.entries(GR).forEach(([gid,g])=>{g.members.forEach(loadU);a.push({gid,grp:1,name:g.name,members:g.members,last:g.last,t:g.t||g.c,mine:g.lf==uid})});
@@ -223,21 +225,23 @@ function renderMsgs(){
  const M=$("msgs");M.textContent="";
  if(!cur){M.innerHTML='<div class="empty">Выберите чат или найдите человека по номеру телефона</div>';$("head").hidden=$("f").hidden=true;return}
  $("head").hidden=$("f").hidden=false;const nm=cur.sup?"Поддержка falcogramm":cur.grp?cur.name:nameOf(cur.o),u=cur.sup||cur.grp?null:U[cur.o];
- avatar($("hAv"),nm,u?.avatar);$("hNm").textContent=cur.sup?tr(nm):nm;if(cur.sup||u?.dev)$("hNm").append(vb());$("hPh").textContent=cur.grp?cur.members.length+" уч.":u?.user?"@"+u.user:"";
+ avatar($("hAv"),nm,u?.avatar);$("hNm").textContent=cur.sup?tr(nm):nm;
+ {const t0=cur.pid&&TH[cur.pid];$("bGive").hidden=!cur.pid;if(t0){const i=skInfo(t0),m0=mskDay().slice(0,7),left=3-(me.rs&&me.rs.m==m0?me.rs.n:0);$("sk").textContent=i.len>=3?"🔥 "+i.len+" · +"+tier(i.len)+"★":i.len?"🔥 "+i.len+"/3":"";$("skr").hidden=!(i.can&&left>0);$("skr").textContent="Восстановить серию ("+left+")"}else{$("sk").textContent="";$("skr").hidden=true}}if(cur.sup||u?.dev)$("hNm").append(vb());$("hPh").textContent=cur.grp?cur.members.length+" уч.":u?.user?"@"+u.user:"";
  const ms=curMsgs();if(!ms.length)M.innerHTML='<div class="empty">Сообщений пока нет. Напишите первым</div>';
- ms.forEach(m=>{const mine=m.me??(m.from==uid);const d=document.createElement("div");d.className="m"+(mine?" me":"");d.textContent=m.x||"";if(m.img){const i=document.createElement("img");i.src=m.img;i.alt="";d.prepend(i)}if(m.vid){const v=document.createElement("video");v.src=m.vid;v.controls=true;v.preload="metadata";d.prepend(v)}if(cur.grp&&!mine){const w=document.createElement("b");w.className="sn";w.textContent=nameOf(m.from);w.style.color=col(m.from||"?");d.prepend(w)}
+ ms.forEach(m=>{const mine=m.me??(m.from==uid);const d=document.createElement("div");d.className="m"+(mine?" me":"");d.textContent=m.x||"";if(m.img){const i=document.createElement("img");i.src=m.img;i.alt="";d.prepend(i)}if(m.vid){const v=document.createElement("video");v.src=m.vid;v.controls=true;v.preload="metadata";d.prepend(v)}
+  if(m.gift!=null&&GIFTS[m.gift]){const i=document.createElement("img");i.src=GIFTS[m.gift][1];i.alt="";i.style.width="84px";d.prepend(i);d.append(document.createTextNode("🎁 "+GIFTS[m.gift][0]))}if(cur.grp&&!mine){const w=document.createElement("b");w.className="sn";w.textContent=nameOf(m.from);w.style.color=col(m.from||"?");d.prepend(w)}
   const s=document.createElement("small");s.textContent=hm(m.t);
   if(mine&&m.id){const x=document.createElement("button");x.className="dm";x.textContent="✕";x.title="Удалить сообщение";x.setAttribute("aria-label","Удалить сообщение");x.onclick=()=>db.doc((cur.grp?"groups/"+cur.gid:"threads/"+cur.pid)+"/m/"+m.id).delete().catch(()=>{});s.append(x)}
   d.append(s);M.append(d)});M.scrollTop=M.scrollHeight}
 function openChat(c){cur=c;MS=[];if(unsub){unsub();unsub=null}
- if(c.pid||c.gid){if(c.o)loadU(c.o);unsub=db.collection((c.gid?"groups/"+c.gid:"threads/"+c.pid)+"/m").orderBy("t").onSnapshot(s=>{MS=s.docs.map(x=>({id:x.id,...x.data()}));renderMsgs()},()=>{})}
+ if(c.pid||c.gid){if(c.o)loadU(c.o);unsub=db.collection((c.gid?"groups/"+c.gid:"threads/"+c.pid)+"/m").orderBy("t").onSnapshot(s=>{MS=s.docs.map(x=>({id:x.id,...x.data()}));recv();renderMsgs()},()=>{})}
  document.body.classList.add("open");renderList();renderMsgs();if(innerWidth>720)$("t").focus()}
 async function send(){
  const v=$("t").value.trim();if(!v||!cur)return;$("t").value="";
  if(cur.sup)return supSend(v);
  post({x:v},v.slice(0,80))}
 async function post(p,last){const t=Date.now();
- try{const base=cur.grp?"groups/"+cur.gid:"threads/"+cur.pid;await db.collection(base+"/m").add({from:uid,t,...p});if(cur.grp)await db.doc(base).update({last,t,lf:uid});else await db.doc(base).set({a:cur.a,b:cur.b,last,t,lf:uid})}
+ try{const base=cur.grp?"groups/"+cur.gid:"threads/"+cur.pid;await db.collection(base+"/m").add({from:uid,t,...p});if(cur.grp)await db.doc(base).update({last,t,lf:uid});else{const o0=TH[cur.pid]?.days||{},k=mskDay();o0[k]=(o0[k]||0)|(cur.a==uid?1:2);const days=Object.fromEntries(Object.entries(o0).sort().slice(-70));await db.doc(base).set({a:cur.a,b:cur.b,last,t,lf:uid,days})}}
  catch(e){$("t").placeholder="Не удалось отправить";setTimeout(()=>$("t").placeholder="Сообщение",3000)}}
 async function attach(f){if(!f||!cur||cur.sup)return;const bad=()=>{$("t").placeholder="Не удалось отправить";setTimeout(()=>$("t").placeholder="Сообщение",3000)};
  try{if(f.type.startsWith("image/")){const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)});post({img:d},"📷")}
@@ -260,17 +264,17 @@ async function find(){
 function gprof(){const g=cur;avatar($("pAv"),g.name);$("pNm").textContent=g.name;$("pPh").textContent="";$("pBio").textContent="";$("pMem").textContent="Участники: "+g.members.map(o=>o==uid?"вы":nameOf(o)).join(", ");$("pLb").hidden=$("pLn").hidden=$("pSv").hidden=true;$("dProf").showModal()}
 function prof(){if(!cur)return;if(cur.grp)return gprof();$("pMem").textContent="";const sp=!!cur.sup,u=sp?{nick:"Поддержка falcogramm",bio:"Официальная поддержка falcogramm."}:(U[cur.o]||{});
  avatar($("pAv"),sp?"Поддержка":(u.nick||"?"),u.avatar);$("pNm").textContent=u.nick||"";if(sp||u.dev)$("pNm").append(vb());
- $("pBio").textContent=u.bio||"Нет описания";$("pPh").textContent=sp?"":(u.user?"@"+u.user+" · ":"")+fmt(u.phone);
+ $("pBio").textContent=u.bio||"Нет описания";{const pg=$("pGf");pg.textContent="";(u.show||[]).forEach(i=>{if(GIFTS[i]){const im=document.createElement("img");im.src=GIFTS[i][1];im.alt=GIFTS[i][0];im.title=GIFTS[i][0];pg.append(im)}})}$("pPh").textContent=sp?"":(u.user?"@"+u.user+" · ":"")+fmt(u.phone);
  $("pLb").hidden=$("pLn").hidden=$("pSv").hidden=sp;$("pLn").value=CT[cur.o]?.name||"";$("pLn").placeholder=u.nick||"";$("dProf").showModal()}
 async function setCT(o,p){CT[o]=Object.assign({},CT[o],p);try{await db.doc("contacts/"+uid+"/items/c_"+o).set(CT[o])}catch(e){}renderList();renderMsgs()}
-function gifts(){const g=$("gg");g.textContent="";$("sb").textContent=me.stars||0;$("gm").textContent="";
- GIFTS.forEach(([n,src,p],i)=>{const b=document.createElement("button");b.className="gc";b.innerHTML='<img alt=""><b></b><i></i>';
-  b.children[0].src=src;b.children[1].textContent=n;b.children[2].textContent="★ "+p;
-  b.onclick=async()=>{if((me.stars||0)<p){$("gm").textContent="Не хватает звёзд: нужно "+p+" ★, у вас "+(me.stars||0);return}
+function gifts(send){const g=$("gg");g.textContent="";$("sb").textContent=me.stars||0;$("gm").textContent="";
+ GIFTS.forEach(([n,src,p],i)=>{if(send&&!(me.gifts&&me.gifts["g"+i]>0))return;const b=document.createElement("button");b.className="gc";b.innerHTML='<img alt=""><b></b><i></i>';
+  b.children[0].src=src;b.children[1].textContent=n;b.children[2].textContent=send?"×"+me.gifts["g"+i]:"★ "+p;
+  b.onclick=send?()=>giveGift(i):async()=>{if((me.stars||0)<p){$("gm").textContent="Не хватает звёзд: нужно "+p+" ★, у вас "+(me.stars||0);return}
   me.stars-=p;me.gifts=Object.assign({},me.gifts);me.gifts["g"+i]=(me.gifts["g"+i]||0)+1;$("sb").textContent=me.stars;$("gm").textContent="★ −"+p+" · "+n+" ×"+me.gifts["g"+i];
-  try{await db.doc("users/"+uid).update({stars:me.stars,gifts:me.gifts})}catch(e){}};g.append(b)})}
+  try{await db.doc("users/"+uid).update({stars:me.stars,gifts:me.gifts})}catch(e){}myGifts()};g.append(b)})}
 function start(){$("reg").hidden=true;U[uid]=me;if(me.dev&&!me.bonus){me.stars=10000;me.bonus=1;db.doc("users/"+uid).update({stars:10000,bonus:1}).catch(()=>{})}
- const sub=q=>q.onSnapshot(s=>{s.docs.forEach(x=>{TH[x.id]=x.data()});renderList()},()=>{});
+ const sub=q=>q.onSnapshot(s=>{s.docs.forEach(x=>{TH[x.id]=x.data()});claim();if(cur&&cur.pid)renderMsgs();renderList()},()=>{});
  sub(db.collection("threads").where("a","==",uid));sub(db.collection("threads").where("b","==",uid));
  db.collection("groups").where("members","array-contains",uid).onSnapshot(s=>{s.docs.forEach(x=>{GR[x.id]=x.data()});renderList()},()=>{});
  db.collection("contacts/"+uid+"/items").onSnapshot(s=>{s.docs.forEach(x=>{if(x.id.startsWith("c_"))CT[x.id.slice(2)]=x.data()});renderList();if(cur)renderMsgs()},()=>{});
@@ -346,6 +350,7 @@ $("delAcc").onclick=async()=>{const b=$("delAcc");if(!b.dataset.s){b.dataset.s=1
   try{localStorage.removeItem("fg2")}catch(e){}location.reload()}
  catch(e){b.disabled=false;delete b.dataset.s;b.textContent="Удалить аккаунт";$("ok").textContent="Не удалось удалить. Попробуйте ещё раз"}};
 $("bg").onchange=()=>{L.bg=$("bg").value;saveL();theme()};
+$("skr").onclick=restore;$("bGive").onclick=()=>{gifts(1);if(!$("gg").children.length)$("gm").textContent="У вас пока нет подарков. Купите их во вкладке «Мой аккаунт»";$("dG").showModal()};
 $("f").onsubmit=e=>{e.preventDefault();send()};$("bAt").onclick=()=>$("atF").click();$("atF").onchange=e=>{attach(e.target.files[0]);e.target.value=""};$("lg").onchange=()=>{L.lang=$("lg").value;saveL();applyLang();renderList();renderMsgs()};$("t").addEventListener("keydown",e=>{if(e.key=="Enter"&&!L.enter)e.preventDefault()});
 $("q").oninput=renderList;$("bBack").onclick=()=>{document.body.classList.remove("open");cur=null;if(unsub){unsub();unsub=null}renderList();renderMsgs()};
 const LN=["ru","en","uk","de","zh"],SK=".m,.nm,.pv,#pNm,#pBio,#hNm,#hPh";
