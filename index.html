@@ -231,7 +231,7 @@ function renderMsgs(){
  if(!cur){M.innerHTML='<div class="empty">Выберите чат или найдите человека по номеру телефона</div>';$("head").hidden=$("f").hidden=true;return}
  $("head").hidden=$("f").hidden=false;const nm=cur.sup?"Поддержка falcogramm":cur.grp?cur.name:nameOf(cur.o),u=cur.sup||cur.grp?null:U[cur.o];
  avatar($("hAv"),nm,u?.avatar);$("hNm").textContent=cur.sup?tr(nm):nm;
- {const t0=cur.pid&&TH[cur.pid];$("bGive").hidden=!cur.pid;if(t0){const i=skInfo(t0),m0=mskDay().slice(0,7),left=3-(me.rs&&me.rs.m==m0?me.rs.n:0);$("sk").textContent=i.len>=3?"🔥 "+i.len+" · +"+tier(i.len)+"★":i.len?"🔥 "+i.len+"/3":"";$("skr").hidden=!(i.can&&left>0);$("skr").textContent="Восстановить серию ("+left+")"}else{$("sk").textContent="";$("skr").hidden=true}}if(cur.sup||u?.dev)$("hNm").append(vb());$("hPh").textContent=cur.grp?cur.members.length+" уч.":u?.user?"@"+u.user:"";
+ {const t0=cur.pid&&TH[cur.pid];$("bGive").hidden=!cur.pid;if(t0){const i=skInfo(t0),m0=mskDay().slice(0,7),left=3-(me.rs&&me.rs.m==m0?me.rs.n:0);$("sk").textContent=i.len>=3?"🔥 "+i.len+" · +"+tier(i.len)+"★":i.len?"🔥 "+i.len+"/3":"";$("skr").hidden=!(i.can&&left>0);$("skr").textContent="Восстановить серию ("+left+")"}else{$("sk").textContent="";$("skr").hidden=true}}if(cur.sup||u?.dev)$("hNm").append(vb());$("hPh").textContent=cur.grp?cur.members.length+" уч.":status(u);
  const ms=curMsgs();if(!ms.length)M.innerHTML='<div class="empty">Сообщений пока нет. Напишите первым</div>';
  ms.forEach(m=>{const mine=m.me??(m.from==uid);const d=document.createElement("div");d.className="m"+(mine?" me":"");d.textContent=m.x||"";if(m.img){const i=document.createElement("img");i.src=m.img;i.alt="";d.prepend(i)}if(m.vid){const v=document.createElement("video");v.src=m.vid;v.controls=true;v.preload="metadata";d.prepend(v)}
   if(m.gift!=null&&GIFTS[m.gift]){const i=document.createElement("img");i.src=GIFTS[m.gift][1];i.alt="";i.style.width="84px";d.prepend(i);d.append(document.createTextNode("🎁 "+GIFTS[m.gift][0]))}if(cur.grp&&!mine){const w=document.createElement("b");w.className="sn";w.textContent=nameOf(m.from);w.style.color=col(m.from||"?");d.prepend(w)}
@@ -240,7 +240,7 @@ function renderMsgs(){
   d.append(s);M.append(d)});M.scrollTop=M.scrollHeight}
 function openChat(c){cur=c;MS=[];if(unsub){unsub();unsub=null}
  if(c.pid||c.gid){if(c.o)loadU(c.o);unsub=db.collection((c.gid?"groups/"+c.gid:"threads/"+c.pid)+"/m").orderBy("t").onSnapshot(s=>{MS=s.docs.map(x=>({id:x.id,...x.data()}));recv();renderMsgs()},()=>{})}
- document.body.classList.add("open");renderList();renderMsgs();if(innerWidth>720)$("t").focus()}
+ document.body.classList.add("open");renderList();renderMsgs();peer();if(innerWidth>720)$("t").focus()}
 async function send(){
  const v=$("t").value.trim();if(!v||!cur)return;$("t").value="";
  if(cur.sup)return supSend(v);
@@ -277,6 +277,12 @@ function myGifts(){const c=$("myG");if(!c)return;c.textContent="";const g=me.gif
  GIFTS.forEach(([n,src],i)=>{const k=g["g"+i];if(!k)return;const b=document.createElement("button");b.className=(me.show||[]).includes(i)?"on":"";b.title=n;b.innerHTML='<img alt=""><b></b>';b.children[0].src=src;b.children[1].textContent="×"+k;
   b.onclick=async()=>{let s=me.show||[];s=s.includes(i)?s.filter(x=>x!=i):[...s,i].slice(-6);me.show=s;try{await db.doc("users/"+uid).update({show:s})}catch(e){}myGifts()};c.append(b)});
  if(!c.children.length)c.textContent="Пока пусто"}
+const SW={ru:["в сети","был(а) "," мин. назад"," ч. назад"," дн. назад"],en:["online","last seen "," min ago"," h ago"," d ago"],uk:["у мережі","був(ла) "," хв тому"," год тому"," дн. тому"],de:["online","zuletzt online vor "," Min."," Std."," Tg."],zh:["在线","最后在线 ","分钟前","小时前","天前"]};
+function status(u){if(!u||!u.seen)return "";const w=SW[L.lang]||SW.ru,d=Date.now()-u.seen;if(d<130000)return w[0];const m=Math.floor(d/60000);if(m<60)return w[1]+m+w[2];const h=Math.floor(m/60);return h<24?w[1]+h+w[3]:w[1]+Math.floor(h/24)+w[4]}
+function beat(){if(!me||!uid)return;me.seen=Date.now();db.doc("users/"+uid).update({seen:me.seen}).catch(()=>{})}
+async function peer(){if(!cur||!cur.o)return;const o=cur.o;try{const s=await db.doc("users/"+o).get();if(s.exists&&cur&&cur.o==o){U[o]=s.data();$("hPh").textContent=status(U[o])}}catch(e){}}
+setInterval(()=>{if(document.visibilityState=="visible")beat()},60000);setInterval(peer,30000);
+document.addEventListener("visibilitychange",beat);addEventListener("pagehide",beat);
 function newDlg(){$("ph").value="";$("ne").hidden=true;$("dNew").showModal();$("ph").focus()}
 async function find(){
  const raw=$("ph").value.trim(),isU=/[A-Za-z@]/.test(raw),d=isU?raw.replace(/^@/,"").toLowerCase():norm(raw),E=$("ne"),er=t=>{E.textContent=t;E.hidden=false};E.hidden=true;
@@ -298,7 +304,7 @@ function gifts(send){const g=$("gg");g.textContent="";$("sb").textContent=me.sta
   b.onclick=send?()=>giveGift(i):async()=>{if((me.stars||0)<p){$("gm").textContent="Не хватает звёзд: нужно "+p+" ★, у вас "+(me.stars||0);return}
   me.stars-=p;me.gifts=Object.assign({},me.gifts);me.gifts["g"+i]=(me.gifts["g"+i]||0)+1;$("sb").textContent=me.stars;$("gm").textContent="★ −"+p+" · "+n+" ×"+me.gifts["g"+i];
   try{await db.doc("users/"+uid).update({stars:me.stars,gifts:me.gifts})}catch(e){}myGifts()};g.append(b)})}
-function start(){$("reg").hidden=true;U[uid]=me;if(me.dev&&!me.bonus){me.stars=10000;me.bonus=1;db.doc("users/"+uid).update({stars:10000,bonus:1}).catch(()=>{})}
+function start(){$("reg").hidden=true;U[uid]=me;beat();if(me.dev&&!me.bonus){me.stars=10000;me.bonus=1;db.doc("users/"+uid).update({stars:10000,bonus:1}).catch(()=>{})}
  const sub=q=>q.onSnapshot(s=>{s.docs.forEach(x=>{TH[x.id]=x.data()});claim();if(cur&&cur.pid)renderMsgs();renderList()},()=>{});
  sub(db.collection("threads").where("a","==",uid));sub(db.collection("threads").where("b","==",uid));
  db.collection("groups").where("members","array-contains",uid).onSnapshot(s=>{s.docs.forEach(x=>{GR[x.id]=x.data()});renderList()},()=>{});
