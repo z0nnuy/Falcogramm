@@ -112,6 +112,7 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
    <button class="btn w" id="accS">Сохранить</button>
    <div class="hint" id="ok" aria-live="polite"></div>
    <label>Мои подарки</label><div id="myG" class="pgf"></div><div class="hint">Нажмите на подарок, чтобы поставить его в профиль или убрать</div>
+   <button class="btn g w" id="outBtn">Выйти из аккаунта</button>
    <button class="btn d w" id="delAcc">Удалить аккаунт</button>
   </section>
 
@@ -148,11 +149,11 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
 </dialog>
 
 <div class="ovl" id="reg"><div class="card"><svg class="lg" aria-hidden="true"><use href="#fg"/></svg><h2>falcogramm</h2>
- <div id="s1"><div class="hint">Введите номер телефона, чтобы начать</div><label for="rp">Номер телефона</label><input class="fld" id="rp" type="tel" inputmode="tel" placeholder="+7 912 345-67-89"></div>
- <div id="s2" hidden><div class="hint">Мы отправили код в SMS</div><label for="rc2">Код из SMS</label><input class="fld" id="rc2" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
- <div id="s3" hidden><div class="hint">Расскажите, как вас называть</div><label for="rn">Никнейм</label><input class="fld" id="rn" maxlength="24" placeholder="falcon_user" autocomplete="off"><label for="ru">Юзернейм</label><input class="fld" id="ru" maxlength="24" placeholder="@falcon_user" autocomplete="off" autocapitalize="off"></div>
- <div id="rc"></div>
- <div class="err" id="rerr" style="color:var(--mute)">Загрузка…</div><button class="btn w" id="rb" disabled>Продолжить</button></div></div>
+ <div style="display:flex;gap:6px;margin:10px 0 4px"><button class="btn" id="tl" style="flex:1;padding:8px 0">Войти</button><button class="btn g" id="tc" style="flex:1;padding:8px 0">Создать аккаунт</button></div>
+ <div id="sh"><label for="ru">Юзернейм</label><input class="fld" id="ru" maxlength="24" placeholder="@falcon_user" autocomplete="username" autocapitalize="off"><label for="rpw">Пароль</label><input class="fld" id="rpw" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+ <div id="s2b" hidden><label for="rpw2">Повторите пароль</label><input class="fld" id="rpw2" type="password" autocomplete="new-password" placeholder="••••••••"></div>
+ <div id="s2" hidden><label for="rp">Номер телефона</label><input class="fld" id="rp" type="tel" inputmode="tel" placeholder="+7 912 345-67-89"><label for="rn">Никнейм</label><input class="fld" id="rn" maxlength="24" placeholder="falcon_user" autocomplete="off"></div>
+ <div class="err" id="rerr" style="color:var(--mute)">Загрузка…</div><button class="btn w" id="rb" disabled>Войти</button></div></div>
 <dialog id="dProf"><div class="gh"><h2>Профиль</h2><button class="ib" id="pX" aria-label="Закрыть">✕</button></div>
  <div style="text-align:center;margin-top:10px"><div class="av big" id="pAv" style="margin:auto"></div><h2 id="pNm" style="margin-top:10px"></h2><div class="tm" id="pPh"></div><p id="pBio"></p><div id="pGf" class="pgf"></div></div>
  <div id="pMem" class="hint" style="text-align:center"></div>
@@ -164,10 +165,10 @@ setTimeout(function(){var r=document.getElementById("rerr");if(r&&r.textContent.
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,RecaptchaVerifier,signInWithPhoneNumber,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,deleteUser,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import {getFirestore,doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,query,where,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 const fbApp=initializeApp({apiKey:"AIzaSyBSaH6mSL_2qw7d5nEinQUVM9Y4aWsJG8g",authDomain:"falcogramm.firebaseapp.com",projectId:"falcogramm",storageBucket:"falcogramm.firebasestorage.app",messagingSenderId:"975565152487",appId:"1:975565152487:web:97388920fe6ef48727c242"});
-const auth=getAuth(fbApp),fdb=getFirestore(fbApp);auth.useDeviceLanguage();
+const auth=getAuth(fbApp),fdb=getFirestore(fbApp);
 const snp=s=>"docs" in s?{docs:s.docs.map(x=>({id:x.id,data:()=>x.data()})),empty:s.empty}:{exists:s.exists(),id:s.id,data:()=>s.data()};
 const mkDoc=r=>({id:r.id,get:async()=>snp(await getDoc(r)),set:d=>setDoc(r,d),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),acquire:async()=>({acquired:true})});
 const mkQ=q=>({where:(f,o,v)=>mkQ(query(q,where(f,o,v))),orderBy:f=>mkQ(query(q,orderBy(f))),limit:n=>mkQ(query(q,limit(n))),get:async()=>snp(await getDocs(q)),onSnapshot:(f,e)=>onSnapshot(q,s=>f(snp(s)),e)});
@@ -253,7 +254,7 @@ async function attach(f){if(!f||!cur||cur.sup)return;const bad=()=>{$("t").place
   else bad()}catch(e){bad()}}
 async function supSend(v){
  L.sup.push({me:1,x:v,t:Date.now()});saveL();renderMsgs();renderList();
- const q=v.toLowerCase(),A=[[/номер|телефон|sms|смс|код/,"Номер подтверждается кодом из SMS. Если код не приходит, проверьте номер и попробуйте через минуту."],[/юзер|username|@/,"Юзернейм (@имя) задаётся при регистрации и меняется во вкладке «Мой аккаунт». Он уникален: 5–24 символа, латиница, цифры и _."],[/групп/,"Группу можно создать кнопкой с двумя силуэтами над списком чатов. Добавлять можно только своих контактов."],[/фото|видео|скреп/,"Фото отправляются скрепкой рядом с полем сообщения. Видео пока недоступно."],[/язык|language/,"Язык меняется в настройках: русский, английский, украинский, немецкий, китайский."],[/подар|звезд|звёзд/,"Подарки находятся во вкладке «Мой аккаунт» (значок подарка вверху справа)."],[/удал/,"Аккаунт можно удалить внизу вкладки «Мой аккаунт»."],[/фон/,"Фон чата выбирается в настройках."]];
+ const q=v.toLowerCase(),A=[[/парол|вход|войти|номер|телефон/,"Вход выполняется по юзернейму и паролю. Номер телефона нужен, чтобы вас находили, и пока не подтверждается. Пароль восстановить нельзя."],[/юзер|username|@/,"Юзернейм (@имя) задаётся при регистрации и меняется во вкладке «Мой аккаунт». Он уникален: 5–24 символа, латиница, цифры и _."],[/групп/,"Группу можно создать кнопкой с двумя силуэтами над списком чатов. Добавлять можно только своих контактов."],[/фото|видео|скреп/,"Фото отправляются скрепкой рядом с полем сообщения. Видео пока недоступно."],[/язык|language/,"Язык меняется в настройках: русский, английский, украинский, немецкий, китайский."],[/подар|звезд|звёзд|серия|серии/,"Подарки находятся во вкладке «Мой аккаунт» (значок подарка вверху справа). Серии считаются, если оба пишут друг другу каждый день."],[/удал/,"Аккаунт можно удалить внизу вкладки «Мой аккаунт»."],[/фон/,"Фон чата выбирается в настройках."]];
  const a=A.find(r=>r[0].test(q));await new Promise(r=>setTimeout(r,700));
  L.sup.push({me:0,x:a?a[1]:"Спасибо за обращение! Передали разработчику, он ответит позже.",t:Date.now()});saveL();renderList();if(cur&&cur.sup)renderMsgs()}
 const mskDay=o=>new Date(Date.now()+10800000+(o||0)*864e5).toISOString().slice(0,10);
@@ -306,41 +307,54 @@ function start(){$("reg").hidden=true;U[uid]=me;if(me.dev&&!me.bonus){me.stars=1
 const UN=s=>/^[A-Za-z][A-Za-z0-9_]{4,23}$/.test(s);
 async function claimUn(u){const r=db.doc("usernames/"+u.toLowerCase()),a=await T(r.acquire({holder:uid,ttlMs:8000}));if(!a.acquired)return"busy";const s=await T(r.get());if(s.exists&&s.data().uid&&s.data().uid!=uid)return"taken";await r.set({uid});return""}
 const rer=t=>{const e=$("rerr");e.style.color="";e.textContent=t};
-let step=1,cr=null,ver=null;
-function stp(n){step=n;$("s1").hidden=n!=1;$("s2").hidden=n!=2;$("s3").hidden=n!=3;rer("")}
-async function sendCode(){
- const d=norm($("rp").value);
- if(d.length!=11)return rer("Введите номер полностью, например +7 912 345-67-89");
+let step=1,creating=false;
+const em=u=>u.toLowerCase()+"@falcogramm.app";
+function stp(n){step=n;$("sh").hidden=n==3;$("s2b").hidden=n!=2;$("s2").hidden=n==1;$("tl").className="btn"+(n==1?"":" g");$("tc").className="btn"+(n==2?"":" g");$("tl").parentNode.hidden=n==3;$("rb").textContent=n==1?"Войти":n==2?"Создать аккаунт":"Сохранить";rer("")}
+async function register(u,n,d){
+ const c=await claimUn(u);if(c)throw new Error("un");
+ const s=await db.doc("phones/"+d).get();if(s.exists&&s.data().uid!=uid)throw new Error("ph");
+ let first=false;try{await db.doc("meta/dev").set({uid});first=true}catch(e){}
+ me={phone:d,nick:n,user:u,bio:"",avatar:"",dev:first,stars:first?10000:0,bonus:first?1:0};
+ await db.doc("phones/"+d).set({uid});await db.doc("users/"+uid).set(me)}
+async function login(){
+ const u=$("ru").value.trim().replace(/^@/,""),p=$("rpw").value;
+ if(!UN(u)||!p)return rer("Неверный юзернейм или пароль");
  $("rb").disabled=true;rer("");
- try{if(!ver)ver=new RecaptchaVerifier(auth,"rc",{size:"invisible"});
-  cr=await signInWithPhoneNumber(auth,"+"+d,ver);stp(2);$("rc2").focus()}
- catch(e){rer("Не удалось отправить код: "+(e.code||e.message));try{ver&&ver.clear()}catch(x){}ver=null}
+ try{await signInWithEmailAndPassword(auth,em(u),p)}
+ catch(e){rer(/invalid|not-found|wrong/.test(e.code||"")?"Неверный юзернейм или пароль":"Не удалось войти: "+(e.code||e.message))}
  finally{$("rb").disabled=false}}
-async function checkCode(){
- const c=$("rc2").value.trim();if(c.length<6)return rer("Введите код из SMS");
- $("rb").disabled=true;
- try{await cr.confirm(c)}catch(e){rer("Неверный код")}
- $("rb").disabled=false}
+async function create(){
+ const u=$("ru").value.trim().replace(/^@/,""),p=$("rpw").value,p2=$("rpw2").value,d=norm($("rp").value),n=$("rn").value.trim().replace(/^@/,"");
+ if(!UN(u))return rer("Юзернейм: 5–24 символа, латиница, цифры и _");
+ if(p.length<8)return rer("Пароль: минимум 8 символов");
+ if(p!=p2)return rer("Пароли не совпадают");
+ if(d.length!=11)return rer("Введите номер полностью, например +7 912 345-67-89");
+ if(!n)return rer("Придумайте никнейм");
+ $("rb").disabled=true;rer("");creating=true;
+ try{const cr=await createUserWithEmailAndPassword(auth,em(u),p);uid=cr.user.uid;
+  try{await register(u,n,d);start()}
+  catch(e){if(e.message=="ph"||e.message=="un"){try{await db.doc("usernames/"+u.toLowerCase()).delete()}catch(x){}try{await deleteUser(auth.currentUser)}catch(x){}stp(2);rer(e.message=="ph"?"Этот номер уже занят":"Этот юзернейм уже занят")}
+   else rer("Не удалось создать аккаунт: "+(e.code||e.message))}}
+ catch(e){rer(e.code=="auth/email-already-in-use"?"Этот юзернейм уже занят":"Не удалось создать аккаунт: "+(e.code||e.message))}
+ finally{creating=false;$("rb").disabled=false}}
 async function finish(){
- const n=$("rn").value.trim().replace(/^@/,""),u=$("ru").value.trim().replace(/^@/,"");
- if(!n)return rer("Придумайте никнейм");if(!UN(u))return rer("Юзернейм: 5–24 символа, латиница, цифры и _");
+ const d=norm($("rp").value),n=$("rn").value.trim().replace(/^@/,""),u=auth.currentUser.email.split("@")[0];
+ if(d.length!=11)return rer("Введите номер полностью, например +7 912 345-67-89");
+ if(!n)return rer("Придумайте никнейм");
  $("rb").disabled=true;rer("");
- try{const c=await claimUn(u);if(c)return rer("Этот юзернейм уже занят");
-  const d=auth.currentUser.phoneNumber.replace(/\D/g,"");
-  let first=false;try{await db.doc("meta/dev").set({uid});first=true}catch(e){}
-  me={phone:d,nick:n,user:u,bio:"",avatar:"",dev:first,stars:first?10000:0,bonus:first?1:0};
-  await db.doc("phones/"+d).set({uid});await db.doc("users/"+uid).set(me);start()}
- catch(e){rer("Не удалось зарегистрироваться: "+(e.code||e.message))}
+ try{await register(u,n,d);start()}
+ catch(e){rer(e.message=="ph"?"Этот номер уже занят":e.message=="un"?"Этот юзернейм уже занят":"Не удалось сохранить: "+(e.code||e.message))}
  finally{$("rb").disabled=false}}
 async function boot(){
  db=FB;
  onAuthStateChanged(auth,async u=>{
-  if(!u){uid=null;me=null;stp(1);$("reg").hidden=false;$("rb").disabled=false;return}
+  if(creating)return;
+  if(!u){uid=null;me=null;$("reg").hidden=false;stp(1);$("rb").disabled=false;return}
   uid=u.uid;
   try{const s=await T(db.doc("users/"+uid).get());if(s.exists){me=s.data();start()}else{$("reg").hidden=false;stp(3);$("rb").disabled=false}}
   catch(e){$("reg").hidden=false;rer("Не удалось подключиться ("+(e.code||e.message)+")")}})}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-$("rb").onclick=()=>step==1?sendCode():step==2?checkCode():finish();["rp","rc2","rn","ru"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();$("rb").click()}}));$("rc2").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)});
+$("rb").onclick=()=>step==1?login():step==2?create():finish();$("tl").onclick=()=>stp(1);$("tc").onclick=()=>stp(2);["ru","rpw","rpw2","rp","rn"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();$("rb").click()}}));$("outBtn").onclick=async()=>{await signOut(auth);location.reload()};
 $("bGift").onclick=()=>{gifts();$("dG").showModal()};$("gx").onclick=()=>$("dG").close();
 $("avBtn").onclick=()=>$("avF").click();
 $("avF").onchange=e=>{const f=e.target.files[0];if(!f||!me)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const c=document.createElement("canvas"),z=96,m=Math.min(im.width,im.height);c.width=c.height=z;c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);me.avatar=c.toDataURL("image/jpeg",.8);avatar($("meAv"),me.nick,me.avatar);try{await db.doc("users/"+uid).update({avatar:me.avatar})}catch(x){}};im.src=r.result};r.readAsDataURL(f)};
@@ -370,7 +384,7 @@ $("delAcc").onclick=async()=>{const b=$("delAcc");if(!b.dataset.s){b.dataset.s=1
   for(const [gid,g] of Object.entries(GR)){const rest=(g.members||[]).filter(m=>m!=uid);if(rest.length)await db.doc("groups/"+gid).update({members:rest});else await wipe("groups/"+gid)}
   const cs=await db.collection("contacts/"+uid+"/items").get();for(const x of cs.docs)await db.doc("contacts/"+uid+"/items/"+x.id).delete();
   if(me.user)await db.doc("usernames/"+me.user.toLowerCase()).delete();
-  await db.doc("phones/"+me.phone).delete();await db.doc("users/"+uid).delete();if(me.dev)await db.doc("meta/dev").delete();await signOut(auth);
+  await db.doc("phones/"+me.phone).delete();await db.doc("users/"+uid).delete();if(me.dev)await db.doc("meta/dev").delete();try{await deleteUser(auth.currentUser)}catch(e){await signOut(auth)}
   try{localStorage.removeItem("fg2")}catch(e){}location.reload()}
  catch(e){b.disabled=false;delete b.dataset.s;b.textContent="Удалить аккаунт";$("ok").textContent="Не удалось удалить. Попробуйте ещё раз"}};
 $("bg").onchange=()=>{L.bg=$("bg").value;saveL();theme()};
@@ -405,7 +419,7 @@ const DICT=[
 ["Фон чата","Chat background","Фон чату","Chat-Hintergrund","聊天背景"],["Точки","Dots","Крапки","Punkte","圆点"],["Сетка","Grid","Сітка","Raster","网格"],["Небо","Sky","Небо","Himmel","天空"],["Закат","Sunset","Захід","Sonnenuntergang","日落"],["Лес","Forest","Ліс","Wald","森林"],["Ночь","Night","Ніч","Nacht","夜晚"],
 ["Юзернейм","Username","Юзернейм","Benutzername","用户名"],["Юзернейм: 5–24 символа, латиница, цифры и _","Username: 5–24 characters, Latin letters, digits and _","Юзернейм: 5–24 символи, латиниця, цифри та _","Benutzername: 5–24 Zeichen, lateinische Buchstaben, Ziffern und _","用户名：5–24 个字符，仅限字母、数字和下划线"],["Этот юзернейм уже занят","This username is already taken","Цей юзернейм уже зайнятий","Dieser Benutzername ist bereits vergeben","该用户名已被占用"],["Такого юзернейма нет в falcogramm","This username is not in falcogramm","Такого юзернейма немає в falcogramm","Diesen Benutzernamen gibt es bei falcogramm nicht","falcogramm 中没有这个用户名"],
 ["Удалить аккаунт","Delete account","Видалити акаунт","Konto löschen","删除账号"],["Точно удалить аккаунт навсегда?","Delete the account permanently?","Точно видалити акаунт назавжди?","Konto wirklich dauerhaft löschen?","确定永久删除账号？"],["Удаляем…","Deleting…","Видаляємо…","Wird gelöscht…","正在删除…"],["Не удалось удалить. Попробуйте ещё раз","Could not delete. Try again","Не вдалося видалити. Спробуйте ще раз","Löschen fehlgeschlagen. Versuche es erneut","删除失败，请重试"],
-["Код из SMS","SMS code","Код із SMS","SMS-Code","短信验证码"],["Мы отправили код в SMS","We sent you an SMS code","Ми надіслали код у SMS","Wir haben dir einen SMS-Code geschickt","验证码已通过短信发送"],["Расскажите, как вас называть","Tell us what to call you","Розкажіть, як вас називати","Wie sollen wir dich nennen?","请告诉我们怎么称呼你"],["Неверный код","Wrong code","Невірний код","Falscher Code","验证码错误"],["Введите код из SMS","Enter the SMS code","Введіть код із SMS","Gib den SMS-Code ein","请输入短信验证码"]];
+["Войти","Log in","Увійти","Anmelden","登录"],["Пароль","Password","Пароль","Passwort","密码"],["Повторите пароль","Repeat password","Повторіть пароль","Passwort wiederholen","重复密码"],["Неверный юзернейм или пароль","Wrong username or password","Невірний юзернейм або пароль","Falscher Benutzername oder falsches Passwort","用户名或密码错误"],["Пароли не совпадают","Passwords do not match","Паролі не збігаються","Passwörter stimmen nicht überein","两次密码不一致"],["Этот номер уже занят","This number is already taken","Цей номер уже зайнятий","Diese Nummer ist bereits vergeben","该号码已被占用"],["Выйти из аккаунта","Log out","Вийти з акаунта","Abmelden","退出账号"],["Пароль: минимум 8 символов","Password: at least 8 characters","Пароль: мінімум 8 символів","Passwort: mindestens 8 Zeichen","密码至少 8 位"]];
 const MAP=new Map(DICT.map(r=>[r[0],r]));
 function tr(s,l){const i=LN.indexOf(l||L.lang),r=MAP.get(s.trim());return r&&i>0?s.replace(s.trim(),r[i]):s}
 function tx(n){const p=n.parentElement;if(!p||p.closest(SK))return;const v=n.nodeValue;if(v!==n.__t){if(!MAP.has(v.trim()))return;n.__o=v}const t=tr(n.__o);if(t!==v)n.nodeValue=t;n.__t=t}
