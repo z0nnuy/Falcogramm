@@ -82,7 +82,9 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
 .m.ch{max-width:94%}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#14232b;color:#fff;padding:8px 14px;border-radius:14px;z-index:30;display:none;font-size:.9em}
 .cirw{width:240px;height:240px;border-radius:50%;overflow:hidden;margin:6px auto 10px;background:#000;border:4px solid var(--acc)}.cirw video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.m video.cir{width:220px;height:220px;border-radius:50%;object-fit:cover;max-width:none;background:#000;cursor:pointer}
-.pck{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--ink);font-size:1em}.poll{min-width:240px}.po{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:6px;overflow:hidden;text-align:left}.po i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);opacity:.25}.po.on{outline:2px solid var(--acc)}.po span,.po em{position:relative;font-style:normal}.rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rx button{border:0;border-radius:14px;background:var(--bg);padding:3px 9px;font-size:.85em}.rx button.on{background:var(--mine);outline:1px solid var(--acc)}
+.pck{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--ink);font-size:1em}.poll{min-width:240px}.po{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:6px;overflow:hidden;text-align:left}.po i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);opacity:.25}.po.on{outline:2px solid var(--acc)}.po span,.po em{position:relative;font-style:normal}
+form.send{gap:4px;padding:8px}form.send input#t{min-width:0}form.send .ib{width:36px;height:36px;flex:none}form.send .ib svg{width:26px;height:26px}form.send .go{flex:none}
+.tk{margin-left:5px;letter-spacing:-3px;font-size:1.05em}.tk.r{color:var(--acc)}.rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rx button{border:0;border-radius:14px;background:var(--bg);padding:3px 9px;font-size:.85em}.rx button.on{background:var(--mine);outline:1px solid var(--acc)}
 #msgs[data-bg=dots]{background:radial-gradient(var(--line) 1.5px,transparent 1.5px) 0 0/18px 18px,var(--bg)}
 #msgs[data-bg=grid]{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/22px 22px,var(--bg)}
 #msgs[data-bg=sky]{background:linear-gradient(160deg,#bfe3f2,#e9f6fb 60%,#fff)}
@@ -148,7 +150,7 @@ label{display:block;margin:14px 0 4px;color:var(--mute);font-size:.85em}
  <main>
   <div class="top" id="head" hidden><button class="ib back" id="bBack" aria-label="Назад">←</button><div class="av" id="hAv"></div><div style="flex:1;min-width:0"><h1 id="hNm" style="font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></h1><div class="tm" id="hPh"></div></div><span class="tm" id="sk"></span><button class="btn" id="skr" hidden style="padding:6px 10px;font-size:.8em"></button><button class="ib" id="bGive" aria-label="Подарить" hidden>🎁</button><button class="ib" id="bProf" aria-label="Профиль собеседника">⚙</button></div>
   <div id="msgs"><div class="empty">Выберите чат или добавьте новый по номеру телефона</div></div>
-  <form class="send" id="f" hidden><button type="button" class="ib" id="bAt" aria-label="Attach">📎</button><input type="file" id="atF" accept="image/*,video/*" hidden><button type="button" class="ib" id="bCir" aria-label="Кружок">⭕</button><button type="button" class="ib" id="bPl" aria-label="Опрос" hidden>📊</button><input id="t" autocomplete="off" placeholder="Сообщение" aria-label="Сообщение"><button class="go" aria-label="Отправить">➤</button></form>
+  <form class="send" id="f" hidden><button type="button" class="ib" id="bAt" aria-label="Attach">📎</button><input type="file" id="atF" accept="image/*,video/*" hidden><button type="button" class="ib" id="bCir" aria-label="Кружок"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none"/><path d="M10 8v8l6.5-4z" fill="currentColor" stroke="none"/></svg></button><button type="button" class="ib" id="bPl" aria-label="Опрос" hidden>📊</button><input id="t" autocomplete="off" placeholder="Сообщение" aria-label="Сообщение"><button class="go" aria-label="Отправить">➤</button></form>
  </main>
 </div>
 
@@ -266,23 +268,24 @@ function renderMsgs(){
  if(!cur){M.innerHTML='<div class="empty">Выберите чат или найдите человека по номеру телефона</div>';$("head").hidden=$("f").hidden=true;return}
  $("head").hidden=false;$("f").hidden=!!(cur.ch&&!(cur.admins||[]).includes(uid));$("bPl").hidden=!(cur.ch||cur.grp);$("bCir").hidden=!!cur.sup;const nm=cur.sup?"Поддержка falcogramm":cur.grp||cur.ch?cur.name:nameOf(cur.o),u=cur.sup||cur.grp||cur.ch?null:U[cur.o];
  avatar($("hAv"),nm,u?.avatar);$("hNm").textContent=cur.sup?tr(nm):nm;
- {const t0=cur.pid&&TH[cur.pid];$("bGive").hidden=!cur.pid;if(t0){const i=skInfo(t0),m0=mskDay().slice(0,7),left=3-(me.rs&&me.rs.m==m0?me.rs.n:0);$("sk").textContent=i.len>=3?"🔥 "+i.len+" · +"+tier(i.len)+"★":i.len?"🔥 "+i.len+"/3":"";$("skr").hidden=!(i.can&&left>0);$("skr").textContent="Восстановить серию ("+left+")"}else{$("sk").textContent="";$("skr").hidden=true}}if(cur.sup||u?.dev)$("hNm").append(vb());$("hPh").textContent=cur.ch?cur.subs.length+" подп.":cur.grp?cur.members.length+" уч.":status(u);
+ {const t0=cur.pid&&TH[cur.pid];$("bGive").hidden=!cur.pid;if(t0){const i=skInfo(t0),m0=mskDay().slice(0,7),left=3-(me.rs&&me.rs.m==m0?me.rs.n:0);$("sk").textContent=i.len>=3?"🔥 "+i.len+" · +"+tier(i.len)+"★":i.len?"🔥 "+i.len+"/3":"";$("skr").hidden=!(i.can&&left>0);$("skr").textContent="Восстановить серию ("+left+")"}else{$("sk").textContent="";$("skr").hidden=true}}if(cur.sup||u?.dev||cur.v)$("hNm").append(vb());$("hPh").textContent=cur.ch?cur.subs.length+" подп.":cur.grp?cur.members.length+" уч.":status(u);
  const ms=curMsgs();if(!ms.length)M.innerHTML='<div class="empty">Сообщений пока нет. Напишите первым</div>';
  ms.forEach(m=>{const mine=m.me??(m.from==uid);const d=document.createElement("div");d.className="m"+(mine&&!cur.ch?" me":"")+(cur.ch?" ch":"");d.textContent=m.x||"";if(m.img){const i=document.createElement("img");i.src=m.img;i.alt="";d.prepend(i)}if(m.vid){const v=document.createElement("video");v.src=m.vid;v.controls=true;v.preload="metadata";d.prepend(v)}
   if(m.cir){const v=document.createElement("video");v.className="cir";v.src=m.cir;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.onclick=()=>{if(v.muted){v.muted=false;v.currentTime=0;v.play()}else v.muted=true};d.prepend(v)}
   if(m.gift!=null&&GIFTS[m.gift]){const i=document.createElement("img");i.src=GIFTS[m.gift][1];i.alt="";i.style.width="84px";d.prepend(i);d.append(document.createTextNode("🎁 "+GIFTS[m.gift][0]))}if(cur.grp&&!mine){const w=document.createElement("b");w.className="sn";w.textContent=nameOf(m.from);w.style.color=col(m.from||"?");d.prepend(w)}
   const s=document.createElement("small");s.textContent=hm(m.t);
-  if(mine&&m.id){const x=document.createElement("button");x.className="dm";x.textContent="✕";x.title="Удалить сообщение";x.setAttribute("aria-label","Удалить сообщение");x.onclick=()=>db.doc(cpath(cur)+"/m/"+m.id).delete().catch(()=>{});s.append(x)}
+  if(mine&&m.id){if(cur.pid||cur.grp){const tk=document.createElement("span"),rd=cur.pid&&TH[cur.pid]&&TH[cur.pid].rd&&TH[cur.pid].rd[cur.o],ok=cur.pid&&m.t<=(rd||0);tk.className="tk"+(ok?" r":"");tk.textContent=ok?"✓✓":"✓";tk.title=ok?"Прочитано":"Отправлено";s.append(tk)}
+    d.onclick=e=>{if(e.target.closest("button,video"))return;const o=d.querySelector(".del");if(o){o.remove();return}const b=document.createElement("button");b.className="dm del";b.textContent="Удалить";b.onclick=()=>db.doc(cpath(cur)+"/m/"+m.id).delete().catch(()=>{});d.append(b)}}
   if(m.poll)pollView(d,m);if(cur.ch&&m.id)chx(d,m);d.append(s);M.append(d)});M.scrollTop=M.scrollHeight}
 function openChat(c){cur=c;MS=[];if(unsub){unsub();unsub=null}
- if(c.pid||c.gid||c.cid){if(c.o)loadU(c.o);unsub=db.collection(cpath(c)+"/m").orderBy("t").onSnapshot(s=>{MS=s.docs.map(x=>({id:x.id,...x.data()}));recv();renderMsgs()},()=>{})}
+ if(c.pid||c.gid||c.cid){if(c.o)loadU(c.o);unsub=db.collection(cpath(c)+"/m").orderBy("t").onSnapshot(s=>{MS=s.docs.map(x=>({id:x.id,...x.data()}));recv();markRead();renderMsgs()},()=>{})}
  document.body.classList.add("open");renderList();renderMsgs();peer();if(innerWidth>720)$("t").focus()}
 async function send(){
  const v=$("t").value.trim();if(!v||!cur)return;$("t").value="";
  if(cur.sup)return supSend(v);
  post({x:v},v.slice(0,80))}
 async function post(p,last){const t=Date.now();
- try{const base=cpath(cur);await db.collection(base+"/m").add({from:uid,t,...(cur.ch?{r:{},cc:0}:{}),...p});if(cur.grp||cur.ch)await db.doc(base).update({last,t,lf:uid});else{const o0=TH[cur.pid]?.days||{},k=mskDay();o0[k]=(o0[k]||0)|(cur.a==uid?1:2);const days=Object.fromEntries(Object.entries(o0).sort().slice(-70));await db.doc(base).set({a:cur.a,b:cur.b,last,t,lf:uid,days})}}
+ try{const base=cpath(cur);await db.collection(base+"/m").add({from:uid,t,...(cur.ch?{r:{},cc:0}:{}),...p});if(cur.grp||cur.ch)await db.doc(base).update({last,t,lf:uid});else{const o0=TH[cur.pid]?.days||{},k=mskDay();o0[k]=(o0[k]||0)|(cur.a==uid?1:2);const days=Object.fromEntries(Object.entries(o0).sort().slice(-70));await db.doc(base).set({a:cur.a,b:cur.b,last,t,lf:uid,days,rd:(TH[cur.pid]&&TH[cur.pid].rd)||{}})}}
  catch(e){$("t").placeholder="Не удалось отправить";setTimeout(()=>$("t").placeholder="Сообщение",3000)}}
 async function attach(f){if(!f||!cur||cur.sup)return;const bad=()=>{$("t").placeholder="Не удалось отправить";setTimeout(()=>$("t").placeholder="Сообщение",3000)};
  try{if(f.type.startsWith("image/")){const d=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)});post({img:d},"📷")}
@@ -320,7 +323,7 @@ async function peer(){if(!cur||!cur.o)return;const o=cur.o;try{const s=await db.
 setInterval(()=>{if(document.visibilityState=="visible")beat()},60000);setInterval(peer,30000);
 document.addEventListener("visibilitychange",beat);addEventListener("pagehide",beat);
 function cpath(c){return c.ch?"channels/"+c.cid:c.grp?"groups/"+c.gid:"threads/"+c.pid}
-function chItem(cid,g){return{cid,ch:1,name:g.name,admins:g.admins||[],subs:g.subs||[],handle:g.handle,desc:g.desc,owner:g.owner,last:g.last,t:g.t||g.c}}
+function chItem(cid,g){return{cid,ch:1,v:g.v,name:g.name,admins:g.admins||[],subs:g.subs||[],handle:g.handle,desc:g.desc,owner:g.owner,last:g.last,t:g.t||g.c}}
 const RX=["👍","❤️","🔥","😂","👏"];
 function chx(d,m){const r=m.r||{},row=document.createElement("div");row.className="rx";
  RX.forEach((e,i)=>{const u=r[i]||[],b=document.createElement("button");b.className=u.includes(uid)?"on":"";b.textContent=e+(u.length?" "+u.length:"");b.onclick=()=>react(m,i);row.append(b)});
@@ -363,6 +366,9 @@ async function vote(m,i){const p=m.poll,v=JSON.parse(JSON.stringify(m.v||{})),k=
  if(p.multi){v[k]=u.includes(uid)?u.filter(x=>x!=uid):[...u,uid]}
  else{const was=u.includes(uid);for(let j=0;j<p.o.length;j++)v[j]=(v[j]||[]).filter(y=>y!=uid);if(!was)v[k]=[...v[k],uid]}
  try{await db.doc(cpath(cur)+"/m/"+m.id).update({v})}catch(e){}}
+function markRead(){if(!cur||!cur.pid||document.visibilityState!="visible")return;const t=TH[cur.pid];if(!t)return;const last=Math.max(0,...MS.filter(m=>m.from!=uid).map(m=>m.t)),rd=t.rd||{};
+ if(last>(rd[uid]||0)){const n=Object.assign({},rd,{[uid]:last});t.rd=n;db.doc("threads/"+cur.pid).update({rd:n}).catch(()=>{})}}
+document.addEventListener("visibilitychange",markRead);
 function newDlg(){$("ph").value="";$("ne").hidden=true;$("dNew").showModal();$("ph").focus()}
 async function find(){
  const raw=$("ph").value.trim(),isU=/[A-Za-z@]/.test(raw),d=isU?raw.replace(/^@/,"").toLowerCase():norm(raw),E=$("ne"),er=t=>{E.textContent=t;E.hidden=false};E.hidden=true;
@@ -469,19 +475,19 @@ $("delAcc").onclick=async()=>{const b=$("delAcc");if(!b.dataset.s){b.dataset.s=1
  b.disabled=true;b.textContent="Удаляем…";
  try{for(const pid of Object.keys(TH))await wipe("threads/"+pid);
   for(const [gid,g] of Object.entries(GR)){const rest=(g.members||[]).filter(m=>m!=uid);if(rest.length)await db.doc("groups/"+gid).update({members:rest});else await wipe("groups/"+gid)}
-  for(const [cid,g] of Object.entries(CH)){if(g.owner==uid){await wipe("channels/"+cid);await db.doc("usernames/"+g.handle.toLowerCase()).delete()}else await db.doc("channels/"+cid).update({subs:g.subs.filter(x=>x!=uid),admins:g.admins.filter(x=>x!=uid)})}
+  for(const [cid,g] of Object.entries(CH)){if(g.owner==uid){await wipe("channels/"+cid);await db.doc("usernames/"+g.handle.toLowerCase()).delete();if(g.v)await db.doc("meta/news").delete().catch(()=>{})}else await db.doc("channels/"+cid).update({subs:g.subs.filter(x=>x!=uid),admins:g.admins.filter(x=>x!=uid)})}
   const cs=await db.collection("contacts/"+uid+"/items").get();for(const x of cs.docs)await db.doc("contacts/"+uid+"/items/"+x.id).delete();
   if(me.user)await db.doc("usernames/"+me.user.toLowerCase()).delete();
   await db.doc("phones/"+me.phone).delete();await db.doc("users/"+uid).delete();if(me.dev)await db.doc("meta/dev").delete();try{await deleteUser(auth.currentUser)}catch(e){await signOut(auth)}
   try{localStorage.removeItem("fg2")}catch(e){}location.reload()}
  catch(e){b.disabled=false;delete b.dataset.s;b.textContent="Удалить аккаунт";$("ok").textContent="Не удалось удалить. Попробуйте ещё раз"}};
 $("bg").onchange=()=>{L.bg=$("bg").value;saveL();theme()};
-$("bCh").onclick=()=>{$("chN").value=$("chH").value=$("chD").value="";$("chE").hidden=true;$("dCh").showModal()};$("chC").onclick=()=>$("dCh").close();
+$("bCh").onclick=()=>{$("chN").value=$("chH").value=$("chD").value="";$("chE").hidden=true;$("dCh").showModal();if(me.dev)db.doc("meta/news").get().then(s=>{if(!s.exists)$("chN").value="Официальные новости"}).catch(()=>{})};$("chC").onclick=()=>$("dCh").close();
 $("chK").onclick=async()=>{const n=$("chN").value.trim(),h=$("chH").value.trim().replace(/^@/,""),d=$("chD").value.trim(),E=$("chE");E.hidden=false;
  if(!n){E.textContent="Введите название канала";return}if(!UN(h)){E.textContent="Юзернейм: 5–24 символа, латиница, цифры и _";return}
  const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  try{const r=db.doc("usernames/"+h.toLowerCase()),a=await r.acquire({holder:uid,ttlMs:8000});if(!a.acquired){E.textContent="Попробуйте через минуту";return}const s=await r.get();if(s.exists){E.textContent="Этот юзернейм уже занят";return}
-  await r.set({uid,ch:cid});const g={name:n,handle:h,desc:d,owner:uid,admins:[uid],subs:[uid],c:Date.now(),last:"",t:0,lf:""};await db.doc("channels/"+cid).set(g);CH[cid]=g;$("dCh").close();renderList();openChat(chItem(cid,g))}
+  await r.set({uid,ch:cid});let off=false;if(me.dev){try{const w=await db.doc("meta/news").get();if(!w.exists){await db.doc("meta/news").set({cid,uid});off=true}}catch(e){}}const g={name:n,handle:h,desc:d,owner:uid,admins:[uid],subs:[uid],c:Date.now(),last:"",t:0,lf:"",v:off};await db.doc("channels/"+cid).set(g);CH[cid]=g;$("dCh").close();renderList();openChat(chItem(cid,g))}
  catch(e){E.textContent="Не удалось создать канал"}};
 $("cmX").onclick=()=>{if(cmU){cmU();cmU=null}$("dCm").close()};
 $("cmF").onsubmit=async e=>{e.preventDefault();const v=$("cmT").value.trim();if(!v||!cmP||!cur)return;$("cmT").value="";const p="channels/"+cur.cid+"/m/"+cmP.id,pm=MS.find(x=>x.id==cmP.id),cc=((pm&&pm.cc)||0)+1;
@@ -525,6 +531,7 @@ const DICT=[
 ["Фон чата","Chat background","Фон чату","Chat-Hintergrund","聊天背景"],["Точки","Dots","Крапки","Punkte","圆点"],["Сетка","Grid","Сітка","Raster","网格"],["Небо","Sky","Небо","Himmel","天空"],["Закат","Sunset","Захід","Sonnenuntergang","日落"],["Лес","Forest","Ліс","Wald","森林"],["Ночь","Night","Ніч","Nacht","夜晚"],
 ["Юзернейм","Username","Юзернейм","Benutzername","用户名"],["Юзернейм: 5–24 символа, латиница, цифры и _","Username: 5–24 characters, Latin letters, digits and _","Юзернейм: 5–24 символи, латиниця, цифри та _","Benutzername: 5–24 Zeichen, lateinische Buchstaben, Ziffern und _","用户名：5–24 个字符，仅限字母、数字和下划线"],["Этот юзернейм уже занят","This username is already taken","Цей юзернейм уже зайнятий","Dieser Benutzername ist bereits vergeben","该用户名已被占用"],["Такого юзернейма нет в falcogramm","This username is not in falcogramm","Такого юзернейма немає в falcogramm","Diesen Benutzernamen gibt es bei falcogramm nicht","falcogramm 中没有这个用户名"],
 ["Контакты","Contacts","Контакти","Kontakte","联系人"],["Поиск контактов","Search contacts","Пошук контактів","Kontakte suchen","搜索联系人"],["Контакт","Contact","Контакт","Kontakt","联系人"],["Написать","Message","Написати","Schreiben","发消息"],["Новый опрос","New poll","Нове опитування","Neue Umfrage","新投票"],["Вопрос","Question","Питання","Frage","问题"],["+ Добавить вариант","+ Add option","+ Додати варіант","+ Option hinzufügen","+ 添加选项"],["Несколько ответов","Multiple answers","Кілька відповідей","Mehrere Antworten","多选"],["Анонимное голосование","Anonymous voting","Анонімне голосування","Anonyme Abstimmung","匿名投票"],["Записать","Record","Записати","Aufnehmen","录制"],["Отправить","Send","Надіслати","Senden","发送"],
+["Удалить","Delete","Видалити","Löschen","删除"],
 ["Удалить аккаунт","Delete account","Видалити акаунт","Konto löschen","删除账号"],["Точно удалить аккаунт навсегда?","Delete the account permanently?","Точно видалити акаунт назавжди?","Konto wirklich dauerhaft löschen?","确定永久删除账号？"],["Удаляем…","Deleting…","Видаляємо…","Wird gelöscht…","正在删除…"],["Не удалось удалить. Попробуйте ещё раз","Could not delete. Try again","Не вдалося видалити. Спробуйте ще раз","Löschen fehlgeschlagen. Versuche es erneut","删除失败，请重试"],
 ["Войти","Log in","Увійти","Anmelden","登录"],["Пароль","Password","Пароль","Passwort","密码"],["Повторите пароль","Repeat password","Повторіть пароль","Passwort wiederholen","重复密码"],["Неверный юзернейм или пароль","Wrong username or password","Невірний юзернейм або пароль","Falscher Benutzername oder falsches Passwort","用户名或密码错误"],["Пароли не совпадают","Passwords do not match","Паролі не збігаються","Passwörter stimmen nicht überein","两次密码不一致"],["Этот номер уже занят","This number is already taken","Цей номер уже зайнятий","Diese Nummer ist bereits vergeben","该号码已被占用"],["Выйти из аккаунта","Log out","Вийти з акаунта","Abmelden","退出账号"],["Пароль: минимум 8 символов","Password: at least 8 characters","Пароль: мінімум 8 символів","Passwort: mindestens 8 Zeichen","密码至少 8 位"]];
 const MAP=new Map(DICT.map(r=>[r[0],r]));
